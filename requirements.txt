@@ -1,0 +1,11 @@
+langchain 
+langchain-core 
+langchain-community 
+faiss-cpu 
+google-genai 
+yfinance 
+requests 
+streamlit 
+fastapi 
+uvicorn
+sentence-transfomers
