@@ -1,2 +1,10 @@
 .venv
 __pycache__
+
+# Secrets
+app/key.json
+.streamlit/secrets.toml
+.env
+
+# Generated data (vectorstores are rebuilt per query)
+app/database/

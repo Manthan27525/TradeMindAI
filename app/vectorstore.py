@@ -1,16 +1,20 @@
+from functools import lru_cache
+
 from langchain_community.vectorstores import FAISS
-from langchain_community.embeddings import HuggingFaceEmbeddings
-from app.utils import fetch_stock_data, dataframe_to_text, create_documents
+from langchain_huggingface import HuggingFaceEmbeddings
+from app.utils import create_documents
+
+EMBEDDING_MODEL = "sentence-transformers/all-mpnet-base-v2"
 
 
-def create_vectorstore(ticker):
-    df = fetch_stock_data(ticker)
-    text = dataframe_to_text(df, ticker)
-    documents = create_documents(text)
-    embeddings = HuggingFaceEmbeddings()
-    db = FAISS.from_documents(documents, embeddings)
-    return db
+@lru_cache(maxsize=1)
+def get_embeddings():
+    # Loading the model is slow, so do it once per process.
+    return HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
 
 
-def save_vectorstore(db, path="app/database/vectorstore"):
-    db.save_local(path)
+def create_vectorstore(stocks):
+    """Build one in-memory index over the documents of all requested stocks."""
+    documents = [doc for data in stocks for doc in create_documents(data)]
+    db = FAISS.from_documents(documents, get_embeddings())
+    return db, documents
